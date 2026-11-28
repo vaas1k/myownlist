@@ -361,3 +361,4 @@ kling.ai
 hailuoai.video
 pika.art
 cursor.com
+auth.cursor.com
