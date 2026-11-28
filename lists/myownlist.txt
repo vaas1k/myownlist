@@ -362,3 +362,4 @@ hailuoai.video
 pika.art
 cursor.com
 auth.cursor.com
+deevid.ai
