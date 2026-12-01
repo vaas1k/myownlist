@@ -364,3 +364,4 @@ cursor.com
 auth.cursor.com
 deevid.ai
 ebay.com
+ebay.co.uk
