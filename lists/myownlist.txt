@@ -366,3 +366,5 @@ deevid.ai
 ebay.com
 ebay.co.uk
 substack.com
+ubuntu.com
+archive.ubuntu.com
