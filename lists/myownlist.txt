@@ -370,3 +370,5 @@ ubuntu.com
 archive.ubuntu.com
 ru-board.com
 warp.dev
+auth.mistral.ai
+mistral.ai
