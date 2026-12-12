@@ -372,3 +372,13 @@ ru-board.com
 warp.dev
 auth.mistral.ai
 mistral.ai
+www.mistral.ai
+chat.mistral.ai
+console.mistral.ai
+admin.mistral.ai
+api.mistral.ai
+codestral.mistral.ai
+docs.mistral.ai
+legal.mistral.ai
+help.mistral.ai
+status.mistral.ai
