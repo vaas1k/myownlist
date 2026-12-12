@@ -383,3 +383,16 @@ legal.mistral.ai
 help.mistral.ai
 status.mistral.ai
 c.gle
+forms.gle
+goo.gle
+posts.gle
+ads.gle
+nic.gle
+business.gle
+maps.gle
+docs.gle
+drive.gle
+meet.gle
+play.gle
+search.gle
+youtube.gle
