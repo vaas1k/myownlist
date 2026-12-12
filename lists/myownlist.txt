@@ -369,3 +369,4 @@ substack.com
 ubuntu.com
 archive.ubuntu.com
 ru-board.com
+warp.dev
