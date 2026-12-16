@@ -45,7 +45,7 @@ Workflow `.github/workflows/build.yml` сам:
 
 ## Бот: домен → репо
 
-На srv2 (`45.14.247.6`) крутится `bot/bot.py` (systemd `myownlist-bot`), параметры в `/etc/myownlist-bot.env`.
+На srv45 (`45.14.247.6`) крутится `bot/bot.py` (systemd [`bot/myownlist-bot.service`](bot/myownlist-bot.service)), параметры в `/etc/myownlist-bot.env` (шаблон — [`bot/myownlist-bot.env.example`](bot/myownlist-bot.env.example)).
 Пишешь боту домен (или несколько через пробел/перенос) — он дописывает в `lists/myownlist.txt`,
 коммитит и пушит через deploy key. Дальше обычный workflow: сборка srs → уведомление «переподключи клиентов».
 Отвечает только `ALLOWED_CHAT_ID`. Самотест: `python3 bot/bot.py --selftest`.
