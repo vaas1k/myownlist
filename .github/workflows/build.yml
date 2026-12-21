@@ -1,10 +1,10 @@
-name: Build myownlist.srs
+name: Build rule-sets
 
 on:
   push:
     branches: [main]
     paths:
-      - "lists/myownlist.txt"
+      - "lists/*.txt"
   workflow_dispatch:
 
 permissions:
@@ -26,30 +26,47 @@ jobs:
         id: diff
         run: |
           if git rev-parse HEAD^ >/dev/null 2>&1; then
-            ADDED=$(git diff HEAD^ HEAD -- lists/myownlist.txt | grep '^+' | grep -v '^+++' | sed 's/^+//' | grep -v '^\s*$' | grep -v '^\s*#' || true)
+            ADDED=$(git diff HEAD^ HEAD -- lists/*.txt | grep '^+' | grep -v '^+++' | sed 's/^+//' | grep -v '^\s*$' | grep -v '^\s*#' || true)
+            CHANGED=$(git diff --name-only HEAD^ HEAD -- lists/*.txt || true)
           else
-            ADDED=$(grep -v '^\s*$' lists/myownlist.txt | grep -v '^\s*#' || true)
+            ADDED=$(cat lists/*.txt | grep -v '^\s*$' | grep -v '^\s*#' || true)
+            CHANGED=$(ls lists/*.txt || true)
+          fi
+          COUNT=$(printf '%s\n' "$ADDED" | grep -c . || true)
+          if [ "$COUNT" -gt 25 ]; then
+            HEAD_LINES=$(printf '%s\n' "$ADDED" | head -n 20)
+            REM=$((COUNT - 20))
+            SUMMARY="${HEAD_LINES}
+          ... (+${REM} всего)"
+          else
+            SUMMARY="$ADDED"
           fi
           {
+            echo "count=$COUNT"
+            echo "files<<EOF"
+            echo "$CHANGED"
+            echo "EOF"
             echo "domains<<EOF"
-            echo "$ADDED"
+            echo "$SUMMARY"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Build source.json
-        run: python3 scripts/build_ruleset.py lists/myownlist.txt > source.json
-
-      - name: Compile rule-set
+      - name: Build and compile rule-sets
         run: |
           mkdir -p output
-          docker run --rm -v "$PWD":/w -w /w "ghcr.io/sagernet/sing-box:${SING_BOX_VERSION}" rule-set compile source.json -o output/myownlist.srs
+          for f in lists/*.txt; do
+            name=$(basename "$f" .txt)
+            python3 scripts/build_ruleset.py "$f" > source.json
+            docker run --rm -v "$PWD":/w -w /w "ghcr.io/sagernet/sing-box:${SING_BOX_VERSION}" rule-set compile source.json -o "output/${name}.srs"
+          done
+          rm -f source.json
 
       - name: Commit ruleset
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add output/myownlist.srs
-          git diff --cached --quiet || git commit -m "Build myownlist.srs"
+          git add output/*.srs
+          git diff --cached --quiet || git commit -m "Build rule-sets"
           git push
 
       - name: Notify Telegram
@@ -58,12 +75,18 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          URL="https://raw.githubusercontent.com/${{ github.repository }}/main/output/myownlist.srs"
-          TEXT="myownlist.srs обновлён:
+          BASE="https://raw.githubusercontent.com/${{ github.repository }}/main/output"
+          URLS=""
+          for f in lists/*.txt; do
+            name=$(basename "$f" .txt)
+            URLS="${URLS}${BASE}/${name}.srs
+          "
+          done
+          TEXT="rule-sets обновлены (+${{ steps.diff.outputs.count }}):
           ${{ steps.diff.outputs.domains }}
 
           Переподключи клиентов sing-box (SFM/SFA: сервис off/on или обновление rule-set).
-          $URL"
+          ${URLS}"
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=${TEXT}" > /dev/null
