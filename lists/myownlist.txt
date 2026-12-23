@@ -426,3 +426,8 @@ about.google
 grow.google
 design.google
 livejournal.com
+
+colab.google
+colab.research.google.com
+colab.googleusercontent.com
+sdk.cloud.google.com
