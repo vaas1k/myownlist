@@ -425,7 +425,6 @@ blog.google
 about.google
 grow.google
 design.google
-livejournal.com
 
 colab.google
 colab.research.google.com
