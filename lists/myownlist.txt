@@ -430,3 +430,9 @@ colab.google
 colab.research.google.com
 colab.googleusercontent.com
 sdk.cloud.google.com
+
+livejournal.com
+livejournal.net
+livejournal.ru
+lj.ru
+ljplus.ru
